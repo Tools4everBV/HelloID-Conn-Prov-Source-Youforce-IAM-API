@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 
+## [3.0.3] - 14-12-2026
+
+### Changed
+
+- Renamed Raet Beaufort to Youforce
+- Updated Logo and Icon to Youforce
+
 ## [3.0.2] - 02-06-2026
 
 ### Changed

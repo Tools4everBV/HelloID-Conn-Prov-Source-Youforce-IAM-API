@@ -1,5 +1,5 @@
 #####################################################
-# HelloID-Conn-Prov-Source-RAET-IAM-API-Beaufort-Persons
+# HelloID-Conn-Prov-Source-Youforce-IAM-API-Persons
 #
 # Version: 3.0.0
 #####################################################
@@ -32,7 +32,7 @@ $Script:AuthenticationUri = "https://connect.visma.com/connect/token"
 $Script:BaseUri = "https://api.youforce.com"
 
 #region functions
-function Resolve-RaetBeaufortIAMAPIError {
+function Resolve-YouforceIAMAPIError {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory)]
@@ -70,7 +70,7 @@ function Resolve-RaetBeaufortIAMAPIError {
     }
 }
 
-function New-RaetSession {
+function New-YouforceSession {
     [CmdletBinding()]
     param (
         [Alias("Param1")] 
@@ -134,7 +134,7 @@ function New-RaetSession {
         $ex = $PSItem
         if ($($ex.Exception.GetType().FullName -eq 'Microsoft.PowerShell.Commands.HttpResponseException') -or
             $($ex.Exception.GetType().FullName -eq 'System.Net.WebException')) {
-            $errorObj = Resolve-RaetBeaufortIAMAPIError -ErrorObject $ex
+            $errorObj = Resolve-YouforceIAMAPIError -ErrorObject $ex
             $auditMessage = "Error $($actionMessage). Error: $($errorObj.FriendlyMessage)"
             $warningMessage = "Error at Line [$($errorObj.ScriptLineNumber)]: $($errorObj.Line). Error: $($errorObj.ErrorDetails)"
         }
@@ -157,7 +157,7 @@ function Confirm-AccessTokenIsValid {
     return $false
 }
 
-function Invoke-RaetWebRequestList {
+function Invoke-YouforceWebRequestList {
     [CmdletBinding()]
     param (
         [parameter(Mandatory = $true)]
@@ -180,7 +180,7 @@ function Invoke-RaetWebRequestList {
             if ($true -ne $accessTokenValid) {
                 $actionMessage = "creating new access token"
 
-                New-RaetSession -ClientId $clientId -ClientSecret $clientSecret -TenantId $tenantId
+                New-YouforceSession -ClientId $clientId -ClientSecret $clientSecret -TenantId $tenantId
             }
 
             $retry = $false
@@ -223,14 +223,14 @@ function Invoke-RaetWebRequestList {
                 }
             }
 
-            # Wait for 0,601 seconds  - RAET IAM API allows a maximum of 100 requests a minute (https://community.visma.com/t5/Kennisbank-Youforce-API/API-Status-amp-Policy/ta-p/428099#toc-hId-339419904:~:text=3-,Spike%20arrest%20policy%20(max%20number%20of%20API%20calls%20per%20minute),100%20calls%20per%20minute,-*For%20the%20base).
+            # Wait for 0,601 seconds  - Youforce IAM API allows a maximum of 100 requests a minute (https://community.visma.com/t5/Kennisbank-Youforce-API/API-Status-amp-Policy/ta-p/428099#toc-hId-339419904:~:text=3-,Spike%20arrest%20policy%20(max%20number%20of%20API%20calls%20per%20minute),100%20calls%20per%20minute,-*For%20the%20base).
             Start-Sleep -Milliseconds 601
         }
         catch {           
             $ex = $PSItem
             if ($($ex.Exception.GetType().FullName -eq 'Microsoft.PowerShell.Commands.HttpResponseException') -or
                 $($ex.Exception.GetType().FullName -eq 'System.Net.WebException')) {
-                $errorObj = Resolve-RaetBeaufortIAMAPIError -ErrorObject $ex
+                $errorObj = Resolve-YouforceIAMAPIError -ErrorObject $ex
                 $auditMessage = "Error $($actionMessage). Error: $($errorObj.FriendlyMessage)"
                 $warningMessage = "Error at Line [$($errorObj.ScriptLineNumber)]: $($errorObj.Line). Error: $($errorObj.ErrorDetails)"
             }
@@ -243,7 +243,7 @@ function Invoke-RaetWebRequestList {
             if ( ($($auditMessage) -Like "*Too Many Requests*" -or $($auditMessage) -Like "*Connection timed out*") -and $triesCounter -lt $maxTries ) {
                 $triesCounter++
                 $retry = $true
-                $delay = 601 # Wait for 0,601 seconds  - RAET IAM API allows a maximum of 100 requests a minute (https://community.visma.com/t5/Kennisbank-Youforce-API/API-Status-amp-Policy/ta-p/428099#toc-hId-339419904:~:text=3-,Spike%20arrest%20policy%20(max%20number%20of%20API%20calls%20per%20minute),100%20calls%20per%20minute,-*For%20the%20base).
+                $delay = 601 # Wait for 0,601 seconds  - Youforce IAM API allows a maximum of 100 requests a minute (https://community.visma.com/t5/Kennisbank-Youforce-API/API-Status-amp-Policy/ta-p/428099#toc-hId-339419904:~:text=3-,Spike%20arrest%20policy%20(max%20number%20of%20API%20calls%20per%20minute),100%20calls%20per%20minute,-*For%20the%20base).
                 Write-Warning "$auditMessage. Trying again in '$delay' milliseconds for a maximum of '$maxTries' tries."
                 Start-Sleep -Milliseconds $delay
             }
@@ -266,7 +266,7 @@ Write-Information "Starting person import. Base URI: $BaseUri"
 try {
     $actionMessage = "querying persons at [$BaseUri/iam/v1.0/persons]"
 
-    $personsList = Invoke-RaetWebRequestList -Url "$BaseUri/iam/v1.0/persons"
+    $personsList = Invoke-YouforceWebRequestList -Url "$BaseUri/iam/v1.0/persons"
 
     # Make sure persons are unique
     $persons = $personsList | Where-Object { $_.personCode -ne $null } | Sort-Object id -Unique
@@ -277,7 +277,7 @@ catch {
     $ex = $PSItem
     if ($($ex.Exception.GetType().FullName -eq 'Microsoft.PowerShell.Commands.HttpResponseException') -or
         $($ex.Exception.GetType().FullName -eq 'System.Net.WebException')) {
-        $errorObj = Resolve-RaetBeaufortIAMAPIError -ErrorObject $ex
+        $errorObj = Resolve-YouforceIAMAPIError -ErrorObject $ex
         $auditMessage = "Error $($actionMessage). Error: $($errorObj.FriendlyMessage)"
         $warningMessage = "Error at Line [$($errorObj.ScriptLineNumber)]: $($errorObj.Line). Error: $($errorObj.ErrorDetails)"
     }
@@ -296,7 +296,7 @@ try {
     if ($true -eq $includeExtensions) {
         $actionMessage = "querying person extensions at [$BaseUri/extensions/v1.0/iam/persons]"
 
-        $personExtensionsList = Invoke-RaetWebRequestList -Url "$BaseUri/extensions/v1.0/iam/persons"
+        $personExtensionsList = Invoke-YouforceWebRequestList -Url "$BaseUri/extensions/v1.0/iam/persons"
 
         # Group by personCode
         $personExtensionsGrouped = $personExtensionsList | Group-Object personCode -CaseSensitive -AsHashTable -AsString
@@ -311,7 +311,7 @@ catch {
     $ex = $PSItem
     if ($($ex.Exception.GetType().FullName -eq 'Microsoft.PowerShell.Commands.HttpResponseException') -or
         $($ex.Exception.GetType().FullName -eq 'System.Net.WebException')) {
-        $errorObj = Resolve-RaetBeaufortIAMAPIError -ErrorObject $ex
+        $errorObj = Resolve-YouforceIAMAPIError -ErrorObject $ex
         $auditMessage = "Error $($actionMessage). Error: $($errorObj.FriendlyMessage)"
         $warningMessage = "Error at Line [$($errorObj.ScriptLineNumber)]: $($errorObj.Line). Error: $($errorObj.ErrorDetails)"
     }
@@ -329,7 +329,7 @@ catch {
 try {
     $actionMessage = "querying employments at [$BaseUri/iam/v1.0/employments]"
 
-    $employmentsList = Invoke-RaetWebRequestList -Url "$BaseUri/iam/v1.0/employments"
+    $employmentsList = Invoke-YouforceWebRequestList -Url "$BaseUri/iam/v1.0/employments"
 
     # Group by personCode
     $employmentsGrouped = $employmentsList | Group-Object personCode -CaseSensitive -AsHashTable -AsString
@@ -340,7 +340,7 @@ catch {
     $ex = $PSItem
     if ($($ex.Exception.GetType().FullName -eq 'Microsoft.PowerShell.Commands.HttpResponseException') -or
         $($ex.Exception.GetType().FullName -eq 'System.Net.WebException')) {
-        $errorObj = Resolve-RaetBeaufortIAMAPIError -ErrorObject $ex
+        $errorObj = Resolve-YouforceIAMAPIError -ErrorObject $ex
         $auditMessage = "Error $($actionMessage). Error: $($errorObj.FriendlyMessage)"
         $warningMessage = "Error at Line [$($errorObj.ScriptLineNumber)]: $($errorObj.Line). Error: $($errorObj.ErrorDetails)"
     }
@@ -359,7 +359,7 @@ try {
     if ($true -eq $includeExtensions) {
         $actionMessage = "querying employment extensions at [$BaseUri/extensions/v1.0/iam/employments]"
 
-        $employmentExtensionsList = Invoke-RaetWebRequestList -Url "$BaseUri/extensions/v1.0/iam/employments"
+        $employmentExtensionsList = Invoke-YouforceWebRequestList -Url "$BaseUri/extensions/v1.0/iam/employments"
 
         if ($null -ne $employmentExtensionsList) {
             # Add ExternalId property as linking key to contract, linking key is PersonCode + "_" + employmentCode
@@ -382,7 +382,7 @@ catch {
     $ex = $PSItem
     if ($($ex.Exception.GetType().FullName -eq 'Microsoft.PowerShell.Commands.HttpResponseException') -or
         $($ex.Exception.GetType().FullName -eq 'System.Net.WebException')) {
-        $errorObj = Resolve-RaetBeaufortIAMAPIError -ErrorObject $ex
+        $errorObj = Resolve-YouforceIAMAPIError -ErrorObject $ex
         $auditMessage = "Error $($actionMessage). Error: $($errorObj.FriendlyMessage)"
         $warningMessage = "Error at Line [$($errorObj.ScriptLineNumber)]: $($errorObj.Line). Error: $($errorObj.ErrorDetails)"
     }
@@ -401,7 +401,7 @@ if ($true -eq $includeAssignments) {
     try {
         $actionMessage = "querying assignments at [$BaseUri/iam/v1.0/assignments]"
         
-        $assignmentsList = Invoke-RaetWebRequestList -Url "$BaseUri/iam/v1.0/assignments"
+        $assignmentsList = Invoke-YouforceWebRequestList -Url "$BaseUri/iam/v1.0/assignments"
 
         Write-Information "Successfully queried assignments. Result: $(@($assignmentsList).Count)"
 
@@ -423,7 +423,7 @@ if ($true -eq $includeAssignments) {
         $ex = $PSItem
         if ($($ex.Exception.GetType().FullName -eq 'Microsoft.PowerShell.Commands.HttpResponseException') -or
             $($ex.Exception.GetType().FullName -eq 'System.Net.WebException')) {
-            $errorObj = Resolve-RaetBeaufortIAMAPIError -ErrorObject $ex
+            $errorObj = Resolve-YouforceIAMAPIError -ErrorObject $ex
             $auditMessage = "Error $($actionMessage). Error: $($errorObj.FriendlyMessage)"
             $warningMessage = "Error at Line [$($errorObj.ScriptLineNumber)]: $($errorObj.Line). Error: $($errorObj.ErrorDetails)"
         }
@@ -442,7 +442,7 @@ if ($true -eq $includeAssignments) {
 try {
     $actionMessage = "querying jobProfiles at [$BaseUri/iam/v1.0/jobProfiles]"
     
-    $jobProfilesList = Invoke-RaetWebRequestList -Url "$BaseUri/iam/v1.0/jobProfiles"
+    $jobProfilesList = Invoke-YouforceWebRequestList -Url "$BaseUri/iam/v1.0/jobProfiles"
 
     # Group by id
     $jobProfilesGrouped = $jobProfilesList | Group-Object Id -AsHashTable
@@ -453,7 +453,7 @@ catch {
     $ex = $PSItem
     if ($($ex.Exception.GetType().FullName -eq 'Microsoft.PowerShell.Commands.HttpResponseException') -or
         $($ex.Exception.GetType().FullName -eq 'System.Net.WebException')) {
-        $errorObj = Resolve-RaetBeaufortIAMAPIError -ErrorObject $ex
+        $errorObj = Resolve-YouforceIAMAPIError -ErrorObject $ex
         $auditMessage = "Error $($actionMessage). Error: $($errorObj.FriendlyMessage)"
         $warningMessage = "Error at Line [$($errorObj.ScriptLineNumber)]: $($errorObj.Line). Error: $($errorObj.ErrorDetails)"
     }
@@ -471,7 +471,7 @@ catch {
 try {
     $actionMessage = "querying costAllocations at [$BaseUri/iam/v1.0/costAllocations]"
     
-    $costAllocationsList = Invoke-RaetWebRequestList -Url "$BaseUri/iam/v1.0/costAllocations"
+    $costAllocationsList = Invoke-YouforceWebRequestList -Url "$BaseUri/iam/v1.0/costAllocations"
 
     # Add ExternalId property as linking key to employment, linking key is PersonCode + "_" + employmentCode
     $costAllocationsList | Add-Member -MemberType NoteProperty -Name "EmploymentExternalId" -Value $null -Force
@@ -493,7 +493,7 @@ catch {
     $ex = $PSItem
     if ($($ex.Exception.GetType().FullName -eq 'Microsoft.PowerShell.Commands.HttpResponseException') -or
         $($ex.Exception.GetType().FullName -eq 'System.Net.WebException')) {
-        $errorObj = Resolve-RaetBeaufortIAMAPIError -ErrorObject $ex
+        $errorObj = Resolve-YouforceIAMAPIError -ErrorObject $ex
         $auditMessage = "Error $($actionMessage). Error: $($errorObj.FriendlyMessage)"
         $warningMessage = "Error at Line [$($errorObj.ScriptLineNumber)]: $($errorObj.Line). Error: $($errorObj.ErrorDetails)"
     }
@@ -511,7 +511,7 @@ catch {
 try {
     $actionMessage = "querying organizationUnits at [$BaseUri/iam/v1.0/organizationUnits]"
 
-    $organizationUnits = Invoke-RaetWebRequestList -Url "$BaseUri/iam/v1.0/organizationUnits"
+    $organizationUnits = Invoke-YouforceWebRequestList -Url "$BaseUri/iam/v1.0/organizationUnits"
 
     # Group by ExternalId
     $organizationUnitsGrouped = $organizationUnits | Group-Object id -AsHashTable -AsString
@@ -522,7 +522,7 @@ catch {
     $ex = $PSItem
     if ($($ex.Exception.GetType().FullName -eq 'Microsoft.PowerShell.Commands.HttpResponseException') -or
         $($ex.Exception.GetType().FullName -eq 'System.Net.WebException')) {
-        $errorObj = Resolve-RaetBeaufortIAMAPIError -ErrorObject $ex
+        $errorObj = Resolve-YouforceIAMAPIError -ErrorObject $ex
         $auditMessage = "Error $($actionMessage). Error: $($errorObj.FriendlyMessage)"
         $warningMessage = "Error at Line [$($errorObj.ScriptLineNumber)]: $($errorObj.Line). Error: $($errorObj.ErrorDetails)"
     }
@@ -540,7 +540,7 @@ catch {
 try {
     $actionMessage = "querying roleAssignments at [$BaseUri/iam/v1.0/roleAssignments]"
 
-    $roleAssignments = Invoke-RaetWebRequestList -Url "$BaseUri/iam/v1.0/roleAssignments"
+    $roleAssignments = Invoke-YouforceWebRequestList -Url "$BaseUri/iam/v1.0/roleAssignments"
     Write-Information "Successfully queried roleAssignments. Result: $(@($roleAssignments).Count)"
 
     # Filter Role assignments for only active and specific role, and sort descending on startDate and personCode to ensure consistent manager data
@@ -560,7 +560,7 @@ catch {
     $ex = $PSItem
     if ($($ex.Exception.GetType().FullName -eq 'Microsoft.PowerShell.Commands.HttpResponseException') -or
         $($ex.Exception.GetType().FullName -eq 'System.Net.WebException')) {
-        $errorObj = Resolve-RaetBeaufortIAMAPIError -ErrorObject $ex
+        $errorObj = Resolve-YouforceIAMAPIError -ErrorObject $ex
         $auditMessage = "Error $($actionMessage). Error: $($errorObj.FriendlyMessage)"
         $warningMessage = "Error at Line [$($errorObj.ScriptLineNumber)]: $($errorObj.Line). Error: $($errorObj.ErrorDetails)"
     }
@@ -930,7 +930,7 @@ catch {
     $ex = $PSItem
     if ($($ex.Exception.GetType().FullName -eq 'Microsoft.PowerShell.Commands.HttpResponseException') -or
         $($ex.Exception.GetType().FullName -eq 'System.Net.WebException')) {
-        $errorObj = Resolve-RaetBeaufortIAMAPIError -ErrorObject $ex
+        $errorObj = Resolve-YouforceIAMAPIError -ErrorObject $ex
         $auditMessage = "Error $($actionMessage). Error: $($errorObj.FriendlyMessage)"
         $warningMessage = "Error at Line [$($errorObj.ScriptLineNumber)]: $($errorObj.Line). Error: $($errorObj.ErrorDetails)"
     }
