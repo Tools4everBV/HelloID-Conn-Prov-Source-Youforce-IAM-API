@@ -1,5 +1,5 @@
 #####################################################
-# HelloID-Conn-Prov-Source-RAET-IAM-API-Beaufort-Departments
+# HelloID-Conn-Prov-Source-Youforce-IAM-API-Departments
 #
 # Version: 3.0.0
 #####################################################
@@ -88,7 +88,7 @@ function Get-ErrorMessage {
     }
 }
 
-function New-RaetSession {
+function New-YouforceSession {
     [CmdletBinding()]
     param (
         [Alias("Param1")] 
@@ -171,7 +171,7 @@ function Confirm-AccessTokenIsValid {
     return $false
 }
 
-function Invoke-RaetWebRequestList {
+function Invoke-YouforceWebRequestList {
     [CmdletBinding()]
     param (
         [parameter(Mandatory = $true)]
@@ -189,7 +189,7 @@ function Invoke-RaetWebRequestList {
         try {
             $accessTokenValid = Confirm-AccessTokenIsValid
             if ($true -ne $accessTokenValid) {
-                New-RaetSession -ClientId $clientId -ClientSecret $clientSecret -TenantId $tenantId
+                New-YouforceSession -ClientId $clientId -ClientSecret $clientSecret -TenantId $tenantId
             }
 
             $retry = $false
@@ -230,7 +230,7 @@ function Invoke-RaetWebRequestList {
                 [void]$ReturnValue.Add($resultObjects)
             }
 
-            # Wait for 0,601 seconds  - RAET IAM API allows a maximum of 100 requests a minute (https://community.visma.com/t5/Kennisbank-Youforce-API/API-Status-amp-Policy/ta-p/428099#toc-hId-339419904:~:text=3-,Spike%20arrest%20policy%20(max%20number%20of%20API%20calls%20per%20minute),100%20calls%20per%20minute,-*For%20the%20base).
+            # Wait for 0,601 seconds  - Youforce IAM API allows a maximum of 100 requests a minute (https://community.visma.com/t5/Kennisbank-Youforce-API/API-Status-amp-Policy/ta-p/428099#toc-hId-339419904:~:text=3-,Spike%20arrest%20policy%20(max%20number%20of%20API%20calls%20per%20minute),100%20calls%20per%20minute,-*For%20the%20base).
             Start-Sleep -Milliseconds 601
         }
         catch {           
@@ -243,7 +243,7 @@ function Invoke-RaetWebRequestList {
             if ( ($($errorMessage.AuditErrorMessage) -Like "*Too Many Requests*" -or $($errorMessage.AuditErrorMessage) -Like "*Connection timed out*") -and $triesCounter -lt $maxTries ) {
                 $triesCounter++
                 $retry = $true
-                $delay = 601 # Wait for 0,601 seconds  - RAET IAM API allows a maximum of 100 requests a minute (https://community.visma.com/t5/Kennisbank-Youforce-API/API-Status-amp-Policy/ta-p/428099#toc-hId-339419904:~:text=3-,Spike%20arrest%20policy%20(max%20number%20of%20API%20calls%20per%20minute),100%20calls%20per%20minute,-*For%20the%20base).
+                $delay = 601 # Wait for 0,601 seconds  - Youforce IAM API allows a maximum of 100 requests a minute (https://community.visma.com/t5/Kennisbank-Youforce-API/API-Status-amp-Policy/ta-p/428099#toc-hId-339419904:~:text=3-,Spike%20arrest%20policy%20(max%20number%20of%20API%20calls%20per%20minute),100%20calls%20per%20minute,-*For%20the%20base).
                 Write-Warning "Error querying data from '$($splatGetDataParams.Uri)'. Error Message: $($errorMessage.AuditErrorMessage). Trying again in '$delay' milliseconds for a maximum of '$maxTries' tries."
                 Start-Sleep -Milliseconds $delay
             }
@@ -266,7 +266,7 @@ Write-Information "Starting department import. Base URL: $BaseUri"
 try {
     Write-Verbose "Querying organizationUnits"
 
-    $organizationUnits = Invoke-RaetWebRequestList -Url "$BaseUri/iam/v1.0/organizationUnits"
+    $organizationUnits = Invoke-YouforceWebRequestList -Url "$BaseUri/iam/v1.0/organizationUnits"
 
     # Group on id (to match to parent id)
     $organizationUnitsGrouped = $organizationUnits | Group-Object -Property id -AsHashTable -AsString
@@ -286,7 +286,7 @@ catch {
 try {
     Write-Verbose "Querying roleAssignments"
 
-    $roleAssignments = Invoke-RaetWebRequestList -Url "$BaseUri/iam/v1.0/roleAssignments"
+    $roleAssignments = Invoke-YouforceWebRequestList -Url "$BaseUri/iam/v1.0/roleAssignments"
 
     Write-Information "Successfully queried roleAssignments. Result: $($roleAssignments.Count)"
 

@@ -1,4 +1,4 @@
-## HelloID-Conn-Prov-Source-RAET-IAM-API-Beaufort
+## HelloID-Conn-Prov-Source-Youforce-IAM-API
 
 > [!IMPORTANT]  
 > This repository contains the connector and configuration code only. The implementer is responsible to acquire the connection details such as username, password, certificate, etc. You might even need to sign a contract or agreement with the supplier before implementing this connector. Please contact the client's application manager to coordinate the connector requirements.
@@ -21,7 +21,7 @@
 > **Version 2.0.0 introduces a breaking change requiring new api credentials**. To get these, please follow the [Visma documentation on how to register the App and grant access to client data](https://community.visma.com/t5/Kennisbank-Youforce-API/Visma-Developer-portal-een-account-aanmaken-applicatie/ta-p/527059)
 
 <p align="center">
-  <img src="https://github.com/Tools4everBV/HelloID-Conn-Prov-Source-Raet-Beaufort-IAM-API/blob/main/Logo.png?raw=true" width="500" />
+  <img src="https://github.com/Tools4everBV/HelloID-Conn-Prov-Source-Youforce-IAM-API/blob/main/Logo.png?raw=true" width="500" />
 </p>
 
 ## Versioning
@@ -36,15 +36,15 @@
 | 1.0.0   | Initial release                                                               | 2020/08/18 |
 
 ## Table of contents
-- [HelloID-Conn-Prov-Source-RAET-IAM-API-Beaufort](#helloid-conn-prov-source-raet-iam-api-beaufort)
+- [HelloID-Conn-Prov-Source-Youforce-IAM-API](#helloid-conn-prov-source-youforce-iam-api)
 - [Versioning](#versioning)
 - [Table of contents](#table-of-contents)
 - [Introduction](#introduction)
 - [Endpoints implemented](#endpoints-implemented)
-- [Raet IAM API status monitoring](#raet-iam-api-status-monitoring)
-- [Differences between RAET versions](#differences-between-raet-versions)
+- [Youforce IAM API status monitoring](#youforce-iam-api-status-monitoring)
+- [Differences between Youforce versions](#differences-between-youforce-versions)
       - [HR Beaufort](#hr-beaufort)
-- [Raet IAM API documentation](#raet-iam-api-documentation)
+- [Youforce IAM API documentation](#youforce-iam-api-documentation)
 - [Getting started](#getting-started)
   - [App within Visma](#app-within-visma)
   - [Scope Configuration within Visma](#scope-configuration-within-visma)
@@ -60,7 +60,7 @@
 
 ## Introduction
 
-This connector retrieves HR data from the RAET IAM API. Please be aware that there are several versions. This version connects to the latest API release and is intended for Beaufort Customers. The code structure is mainly the same as the HR core Business variant. Despite the differences below.
+This connector retrieves HR data from the Youforce IAM API. Please be aware that there are several versions. This version connects to the latest API release and is intended for Beaufort Customers. The code structure is mainly the same as the HR core Business variant. Despite the differences below.
 
 ## Endpoints implemented
 [IAM Domain model](https://community.visma.com/t5/Kennisbank-Youforce-API/IAM-Domain-model-amp-field-mapping/ta-p/428102)
@@ -76,11 +76,11 @@ This connector retrieves HR data from the RAET IAM API. Please be aware that the
 - /extensions/v1.0/iam/persons (Persons script)
 - /extensions/v1.0/iam/employments (Persons script)
 
-## Raet IAM API status monitoring
+## Youforce IAM API status monitoring
 https://developers.youforce.com/api-status
 
 
-## Differences between RAET versions
+## Differences between Youforce versions
 | Differences       | ManagerId         | Person                                     | nameAssembleOrder   | Assignments   |
 | ----------------- | ----------------- | ------------------------------------------ | ------------------- | ------------- |
 | HR Core Business: | OrganizationUnits | A PersonObject foreach employement         | Digits (0,1,2,3,4,) | Not Supported |
@@ -89,8 +89,8 @@ https://developers.youforce.com/api-status
  - Manager in de Role Assignements 
  - nameAssembleOrder  Letters(E,P,C,B,D)
 
-## Raet IAM API documentation
-Please see the following website about the Raet IAM API documentation. Also note that not all HR fields are available depending on the used HR Core by your customer; HR Core Beaufort or HR Core Business. For example; company is not available for HR Core Beaufort customers.
+## Youforce IAM API documentation
+Please see the following website about the Youforce IAM API documentation. Also note that not all HR fields are available depending on the used HR Core by your customer; HR Core Beaufort or HR Core Business. For example; company is not available for HR Core Beaufort customers.
 - https://community.visma.com/t5/Kennisbank-Youforce-API/tkb-p/nl_ra_YF_API_knowledge/label-name/iam%20api
 - https://community.visma.com/t5/Kennisbank-Youforce-API/IAM-Domain-model-amp-field-mapping/ta-p/428102
 - https://vr-api-integration.github.io/SwaggerUI/IAM.html
@@ -110,9 +110,9 @@ Before the connector can be used to retrieve employee information, the following
 - Youforce-Extensions:files:Get_Basic
 
 > Note: When using any of the target connectors, additional scopes are required as well.
->   - For [HelloID-Conn-Prov-Target-RAET-IAM-API](https://github.com/Tools4everBV/HelloID-Conn-Prov-Target-RAET-IAM-API), used to write back the identity field, which is used for SSO, in Youforce, the following scopes are required:
+>   - For [HelloID-Conn-Prov-Target-Youforce-IAM-API-Identity](https://github.com/Tools4everBV/HelloID-Conn-Prov-Target-Youforce-IAM-API-Identity), used to write back the identity field, which is used for SSO, in Youforce, the following scopes are required:
 >     - Youforce-IAM:Update_Identity 
->   - For [HelloID-Conn-Prov-Target-Raet-DPIA100-FileAPI](https://github.com/Tools4everBV/HelloID-Conn-Prov-Target-Raet-DPIA100-FileAPI), used to write back the data to Beaufort, e.g. the business email address, the following scopes are required:
+>   - For [HelloID-Conn-Prov-Target-Raet-FileAPI-DPIA100](https://github.com/Tools4everBV/HelloID-Conn-Prov-Target-Raet-FileAPI-DPIA100), used to write back the data to Beaufort, e.g. the business email address, the following scopes are required:
 >     - youforce-fileapi:files:list 
 >     - youforce-fileapi:files:upload
 
@@ -121,17 +121,17 @@ The following settings are required to run the source import.
 
 | Setting                                      | Description                                                                                                                                                   | Mandatory |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| Client ID                                    | The Client ID to connect to the Raet IAM API (created when registering the App in in the Visma Developer portal).                                             | Yes       |
-| Client Secret                                | The Client Secret to connect to the Raet IAM API (created when registering the App in in the Visma Developer portal).                                         | Yes       |
-| Tenant ID                                    | The Tenant ID to specify to which tenant to connect to the Raet IAM API(available in the Visma Developer portal after the invitation code has been accepted). | Yes       |
+| Client ID                                    | The Client ID to connect to the Youforce IAM API (created when registering the App in in the Visma Developer portal).                                             | Yes       |
+| Client Secret                                | The Client Secret to connect to the Youforce IAM API (created when registering the App in in the Visma Developer portal).                                         | Yes       |
+| Tenant ID                                    | The Tenant ID to specify to which tenant to connect to the Youforce IAM API(available in the Visma Developer portal after the invitation code has been accepted). | Yes       |
 | Manager Role Code                            | The role code that indicates a manager in the RoleAssignments.                                                                                                | Yes       |
 | Include assignments                          | Include assignments yes/no.                                                                                                                                   | No        |
 | Include persons without assignments          | Include persons without assignments yes/no.                                                                                                                   | No        |
 | Exclude persons without contracts in HelloID | Exclude persons without contracts in HelloID yes/no.                                                                                                          | No        |
 
 ### Prerequisites
- - Authorized Raet Developers account in order to request and receive the API credentials. See: https://developers.youforce.com. Make sure your client does the IAM API access request themselves on behalf of your own Raet Developers account (don't use Tools4ever, but your own developer account). More info about Raet Developers Portal: https://youtu.be/M9RHvm_KMh0
-- ClientID, ClientSecret and tenantID to authenticate with RAET IAM-API Webservice
+ - Authorized Youforce Developers account in order to request and receive the API credentials. See: https://developers.youforce.com. Make sure your client does the IAM API access request themselves on behalf of your own Youforce Developers account (don't use Tools4ever, but your own developer account). More info about Youforce Developers Portal: https://youtu.be/M9RHvm_KMh0
+- ClientID, ClientSecret and tenantID to authenticate with Youforce IAM API Webservice
 
 ### Remarks
  - Currently, not all fields are available for HR Core Beaufort customers. For example: company.
